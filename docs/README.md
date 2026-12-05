@@ -1,4 +1,4 @@
-# Prop Streaming System
+# Prop Streaming System v1.0
 
 **Hundreds to thousands of physically interactive objects on a level — barrels, cones, bottles, boxes, signs — at the cost of ordinary static decoration, until something actually touches them.**
 
