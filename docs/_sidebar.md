@@ -1,7 +1,7 @@
 - **Getting started**
   - [Overview](README.md)
   - Quick start *(not written yet)*
-  - Core concepts *(not written yet)*
+  - [Core concepts](concepts.md)
 
 - **Reference**
   - Prop Definitions *(not written yet)*
