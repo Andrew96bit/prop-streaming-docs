@@ -43,6 +43,14 @@ Stress test at **4500 props** — 5.6× the scale the architecture was designed 
 | RAM | 32 GB |
 | Resolution | 1920 × 1080 |
 
+> **Measured on a stone-age machine, on purpose.** A 2017 Ryzen 5 and a GTX 1660 Ti is the honest place to measure a system whose whole purpose is to give you back performance you do not have. The advantage is largest exactly where there is least to spare.
+>
+> - **The counters do not move.** 4951 draw calls is 4951 on any CPU. The 8×, 77×, 17× and 89× gaps are properties of the architecture, not of the test machine.
+> - **A faster CPU narrows the timing gaps.** The level-start spike is game-thread work; a quicker processor absorbs part of it and the bottleneck moves to the GPU.
+> - **A slower CPU widens them.** Mobile, VR, Switch, laptops — the game thread is pinned there, and 4500 Chaos bodies against a pool of 50 hurts more, not less.
+>
+> So do not expect "even better on a modern CPU." Expect the counters to hold everywhere, and the timing gaps to track how CPU-bound your platform is.
+
 | Mode | What it is | Interactive |
 |---|---|---|
 | **A** | `StaticMeshActor`, `Static` mobility, no physics | ❌ |
