@@ -4,7 +4,7 @@
   - [Core concepts](concepts.md)
 
 - **Reference**
-  - Prop Definitions *(not written yet)*
+  - [Prop Definitions](prop-definitions.md)
   - Prop Streaming Manager *(not written yet)*
   - Prop Zones *(not written yet)*
   - Activation Sources *(not written yet)*
