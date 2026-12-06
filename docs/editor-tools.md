@@ -47,13 +47,13 @@ Click in the viewport to place one prop where you clicked.
 
 A trace finds the surface, the prop is aligned to it, and `GroundOffset` from the Prop Definition lifts it so the mesh sits correctly rather than sinking in.
 
-<!-- IMAGE SLOT: tool-place.png — Place mode: tool settings + preview under the cursor -->
+![Place mode: tool settings + preview under the cursor](images/tool-place.png)<!-- IMAGE SLOT: tool-place.png — Place mode: tool settings + preview under the cursor -->
 
 ### Select
 
 Click props to select them, for moving, deleting, or extracting individual baked props back into editable actors.
 
-<!-- IMAGE SLOT: tool-select.png — Select mode with props selected -->
+![Select mode with props selected](images/tool-select.png)<!-- IMAGE SLOT: tool-select.png — Select mode with props selected -->
 
 You can also **drag a placed prop** to move it — the trace and surface alignment run again at the new position, so a dragged prop lands correctly rather than keeping its old orientation.
 
@@ -61,7 +61,7 @@ You can also **drag a placed prop** to move it — the trace and surface alignme
 
 Click inside a zone to fill it with props.
 
-<!-- IMAGE SLOT: tool-scatter.png — Scatter settings + result in a rotated, elongated zone -->
+![Scatter settings + result in a rotated, elongated zone](images/tool-scatter.png)<!-- IMAGE SLOT: tool-scatter.png — Scatter settings + result in a rotated, elongated zone -->
 
 The settings worth knowing:
 
@@ -92,7 +92,7 @@ The breakdown by reason is the point. "Placed 43 of 50" alone tells you somethin
 
 Click to build a spline point by point.
 
-<!-- IMAGE SLOT: tool-spline.png — Spline mode + props along a curve -->
+![Spline mode + props along a curve](images/tool-spline.png)<!-- IMAGE SLOT: tool-spline.png — Spline mode + props along a curve -->
 
 **The rule for where points go:** if a `BP_PropSpline` is selected, the point is added to it. If anything else is selected, or nothing, a new spline is created.
 
@@ -106,7 +106,7 @@ Click to build a spline point by point.
 
 Unlike the other modes, a spline is **persistent**: it stays on the level as an actor you keep editing, and regenerates its props on demand.
 
-<!-- IMAGE SLOT: spline-details.png — BP_PropSpline Details panel -->
+![BP_PropSpline Details panel](images/spline-details.png)<!-- IMAGE SLOT: spline-details.png — BP_PropSpline Details panel -->
 
 Edit the spline points with the normal gizmo, set the distribution parameters, then press **`Generate Props`** — the button lives in the actor's own Details panel, under `00 Actions`.
 
@@ -139,7 +139,7 @@ Orphaned means *tagged as spline-generated* **and** *having no valid parent*. Bo
 
 The Editor Utility Widget. This is where baking, rebuilding, validating and cleanup live.
 
-<!-- IMAGE SLOT: widget-panel.png — the whole panel -->
+![The whole panel](images/widget-panel.png)<!-- IMAGE SLOT: widget-panel.png — the whole panel -->
 
 ### Baking
 
@@ -180,8 +180,8 @@ It is the cure for a zone whose visual representation has gone stale — most of
 
 Three lines, each answering a different question.
 
-<!-- IMAGE SLOT: widget-status-error.png — Status block reporting problems -->
-<!-- IMAGE SLOT: widget-status-ok.png — Status block all clear -->
+![Status block reporting problems](images/widget-status-error.png)<!-- IMAGE SLOT: widget-status-error.png — Status block reporting problems -->
+![Status block all clear](images/widget-status-ok.png)<!-- IMAGE SLOT: widget-status-ok.png — Status block all clear -->
 
 | Line | Answers | Updates |
 |---|---|---|
