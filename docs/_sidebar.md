@@ -13,7 +13,7 @@
 - **Working with the system**
   - Editor tools *(not written yet)*
   - [Performance & tuning](performance.md)
-  - Debugging *(not written yet)*
+  - [Debugging](debugging.md)
   - [Adding prop types](extending.md)
 
 - **About**
