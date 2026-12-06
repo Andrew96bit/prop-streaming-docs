@@ -37,7 +37,7 @@ The cost of rebuilding the HISM is paid **once per zone**, not on every click. T
 
 A Scriptable Tool. Activate it from the Scriptable Tools panel; its settings appear in the tool's own properties panel.
 
-<!-- IMAGE SLOT: tool-where.png — Scriptable Tools panel with Prop Placement Tool visible -->
+![Scriptable Tools panel with Prop Placement Tool visible](images/tool-where.png)<!-- IMAGE SLOT: tool-where.png — Scriptable Tools panel with Prop Placement Tool visible -->
 
 `Place`, `Select`, `Scatter` and `Spline` are **four modes of one tool**, switched in its settings — not four separate entries in the panel.
 
