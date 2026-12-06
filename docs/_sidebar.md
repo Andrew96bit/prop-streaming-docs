@@ -8,7 +8,7 @@
   - [Prop Streaming Manager](manager.md)
   - [Prop Zones](zones.md)
   - [Activation Sources](activation-sources.md)
-  - Events *(not written yet)*
+  - [Events](events.md)
 
 - **Working with the system**
   - Editor tools *(not written yet)*
