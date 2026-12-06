@@ -6,8 +6,8 @@
 - **Reference**
   - [Prop Definitions](prop-definitions.md)
   - [Prop Streaming Manager](manager.md)
-  - Prop Zones *(not written yet)*
-  - Activation Sources *(not written yet)*
+  - [Prop Zones](zones.md)
+  - [Activation Sources](activation-sources.md)
   - Events *(not written yet)*
 
 - **Working with the system**
