@@ -187,7 +187,7 @@ Three lines, each answering a different question.
 |---|---|---|
 | **header** | is everything baked? | continuously |
 | **`SETUP:`** | can this level work at all? | continuously |
-| **`LEVEL:`** | is the baked data itself correct? | when you press `Validate Level Setup` |
+| **`VALIDATE:`** | is the baked data itself correct? | when you press `Validate Level Setup` |
 
 ### The header — four counters
 
