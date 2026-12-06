@@ -203,7 +203,7 @@ Green **`All spawn points baked`** when all four are zero.
 
 Counts the actors on the level: is there exactly one manager, are there zones, do they contain anything, what is the pool size. This is the line that answers *"why does nothing happen when I press Play?"* before you press Play.
 
-### `LEVEL:` — is the baked data correct
+### `VALIDATE:` — is the baked data correct
 
 Runs on demand, because it is a heavier check. It looks for records with no Prop Definition, and records stored in a zone that does not geometrically contain them — the kind of thing that happens after zones are moved around.
 
@@ -211,7 +211,7 @@ Per-record detail goes to the Output Log under `[PropStreaming Validate]`; the p
 
 ### The status icons
 
-Each of the two lines has its own indicator: **green** when fine, **red** when not, **grey** for `LEVEL:` before you have run the check.
+Each of the two lines has its own indicator: **green** when fine, **red** when not, **grey** for `VALIDATE:` before you have run the check.
 
 The circle is binary on purpose — it answers *good / not good*. Severity lives in the message text, not in the colour.
 
