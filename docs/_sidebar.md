@@ -14,7 +14,7 @@
   - Editor tools *(not written yet)*
   - Performance & tuning *(not written yet)*
   - Debugging *(not written yet)*
-  - Adding prop types *(not written yet)*
+  - [Adding prop types](extending.md)
 
 - **About**
   - [Limitations & scope](limitations.md)
