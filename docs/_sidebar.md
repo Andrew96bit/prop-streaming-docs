@@ -17,5 +17,5 @@
   - Adding prop types *(not written yet)*
 
 - **About**
-  - Limitations & scope *(not written yet)*
+  - [Limitations & scope](limitations.md)
   - Changelog *(not written yet)*
