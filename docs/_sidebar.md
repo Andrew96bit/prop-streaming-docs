@@ -11,7 +11,7 @@
   - [Events](events.md)
 
 - **Working with the system**
-  - Editor tools *(not written yet)*
+  - [Editor tools](editor-tools.md)
   - [Performance & tuning](performance.md)
   - [Debugging](debugging.md)
   - [Adding prop types](extending.md)
