@@ -130,6 +130,7 @@ The numbers fall into three groups:
 A separate measurement pass, at a deliberately extreme configuration: **4500 props, ten activation sources**, `PoolSize 400`, `Peak Active 350`, `InstanceCheckChunkSize 200`. All figures from the **worst frame** of an Unreal Insights trace, not an average — the subject of the measurement is the spike.
 
 ![Unreal Insights trace worst case scenario](images/unreal-insights-trace.png)<!-- IMAGE SLOT: unreal-insights-trace.png — Unreal Insights trace worst case scenario -->
+
 After an optimisation pass on the activation check, the worst-frame cost of one activation update at that scale is **8.7 ms**, down from 33.4 ms (−74%).
 
 🔴 **And here is the part that should change how you tune:**
