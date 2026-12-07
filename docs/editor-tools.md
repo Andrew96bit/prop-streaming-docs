@@ -185,9 +185,9 @@ Three lines, each answering a different question.
 
 | Line | Answers | Updates |
 |---|---|---|
-| **header** | is everything baked? | continuously |
 | **`SETUP:`** | can this level work at all? | continuously |
 | **`VALIDATE:`** | is the baked data itself correct? | when you press `Validate Level Setup` |
+| **header** | is everything baked? | continuously |
 
 ### The header — four counters
 
