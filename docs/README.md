@@ -70,7 +70,7 @@ These are architectural guarantees, not features that happen to be present. Each
 | **Racing games** | Dense clusters of knockable props, several cars at speed in different places at once. |
 | **Open world** | Thousands of props across the map, with World Partition or Level Streaming. |
 | **Weak CPUs** | Mobile, VR, Switch, laptops. The game thread is the bottleneck there, and that is exactly what this system cuts. A small pool also acts as a deliberate hard cap on worst-case physics cost. |
-| **Anything with interactive clutter** | The system is not vehicle-specific. An activation source is a component you add to any actor — a car, a character, a camera, a trigger. |
+| **Anything with interactive clutter** | An activation source is a component you add to any actor — a car, a character, a camera, a trigger. |
 
 ---
 
