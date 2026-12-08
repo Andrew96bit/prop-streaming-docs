@@ -58,7 +58,7 @@ These are architectural guarantees, not features that happen to be present. Each
 
 - **Per-source activation budget.** Each activation source — the player, each AI — has its own independent cap on activations per tick, so several activation sources arriving at the same cluster at once cannot spike the frame.
 - **Force-sleep safety net.** A prop that gets stuck, wedged or thrown somewhere unreachable cannot hold a pool slot forever. Maximum active lifetime is configurable, and the sweep is chunked.
-- **Two lifecycle modes (v1.0).** *Reusable* props (barrels, cones) go back to being HISM instances forever. *DestroyOnSleep* props (bottles, boxes) retire permanently after their first real hit.
+- **Two lifecycle modes (v1.0).** *Reusable* props go back to being HISM instances forever. *DestroyOnSleep* props retire permanently after their first real hit.
 - **Dormant props keep real collision by default.** They react correctly to unexpected interaction — another prop thrown at them, an explosion, a stray vehicle — not only to the "official" approach of an activation source.
 - **Props that escape their zone can come home.** A reusable prop knocked out of its own zone returns to its spawn point once the area has been clear long enough, in chunks, so a wrecked track resets itself without a frame spike.
 - **World Partition and Level Streaming compatible.** Zones are self-contained and can be streamed in and out without the architecture caring.
