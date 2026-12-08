@@ -45,7 +45,7 @@ Zones are the unit of streaming and the unit of filtering. The manager asks "is 
 
 A component you add to any actor that should wake props up.
 
-It is **not** vehicle-specific. A car, an AI car, a character, a flying camera, a moving trigger — anything. Each source carries its own radius and its own independent budget of activations per update, so two cars arriving at the same cluster cannot combine into one frame spike.
+A character, a vehicle, an AI, a flying camera, a moving trigger — anything. Each source carries its own radius and its own independent budget of activations per update, so two cars arriving at the same cluster cannot combine into one frame spike.
 
 There can be any number of sources on a level, and they work independently in different places at the same time.
 
