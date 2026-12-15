@@ -38,7 +38,7 @@ What happens to this prop after it has been hit and has settled.
 | **`Reusable`** | Goes back to being a dormant HISM instance, forever. The prop can be hit again and again for the whole level. |
 | **`DestroyOnSleep`** | After its first real hit, the prop is retired permanently — hidden, and never activated again. |
 
-Use `Reusable` for track furniture that should stay interactive. Use `DestroyOnSleep` for anything that should look consumed once used.
+Use `Reusable` for permanent scenery that should stay interactive. Use `DestroyOnSleep` for anything that should look consumed once used.
 
 `DestroyOnSleep` props do not come back when the level is still running. [`ResetAllProps()`](manager.md) restores them, which is what you call when restarting a level.
 
