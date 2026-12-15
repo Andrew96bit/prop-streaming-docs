@@ -130,9 +130,9 @@ These three only do anything if at least one Prop Definition has `bReturnAfterEs
 > After Escape enabled.
 > ```
 
-⚠️ **This default is not measured.** 4.0 is a reasoned starting point — far enough that a returning prop is out of sight — but it has not been calibrated against a real track. With the default activation radius of 4000, it means every source must be 16 000 units (160 m) away from the zone's bounds.
+⚠️ **This default is not measured.** 4.0 is a reasoned starting point — far enough that a returning prop is out of sight — but it has not been calibrated against a real level. With the default activation radius of 4000, it means every source must be 16 000 units (160 m) away from the zone's bounds.
 
-**On a compact circuit that condition may never be met,** and props will simply never return. That is configuration, not a defect — see [Limitations & scope](limitations.md). If you want returns on a tight track, lower this and accept that props may come back within view.
+**On a compact circuit that condition may never be met,** and props will simply never return. That is configuration, not a defect — see [Limitations & scope](limitations.md). If you want returns on a compact level, lower this and accept that props may come back within view.
 
 ### Validation
 
@@ -179,7 +179,7 @@ Creates the debug overlay and enables the system's informational logging.
 
 Returns every prop on the level to its authored spawn point and clears all retired flags. One call.
 
-This is what you call when restarting a race or a level: it is far cheaper than reloading the level, and it is the reason the system does not need save/load of prop state.
+This is what you call when restarting a level: it is far cheaper than reloading the level, and it is the reason the system does not need save/load of prop state.
 
 `ResetAllProps()` is marked **Call In Editor**, so you can also trigger it from the Details panel while the game is running — select the manager in the World Outliner and press the button. Useful while tuning.
 
