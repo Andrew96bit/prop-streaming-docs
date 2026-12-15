@@ -127,7 +127,7 @@ The physics body stops moving
 
 If a prop ends up somewhere new, that is where it stays. The final transform of the physical actor is written back into the HISM instance, so the dormant prop you see afterwards is in its new position and rotation — not back where it started.
 
-A knocked-over barrel stays knocked over for the rest of the race.
+A knocked-over barrel stays knocked over for the rest of the level.
 
 ---
 
