@@ -32,13 +32,15 @@ Doing the same thing the naive way costs 1.3× to 2.6× more frame time and **8�
 
 That is not a marketing figure. It is the measured result of a three-mode stress test, and the test build ships with the product so you can re-run it yourself.
 
+→ The full measurement, its configuration and everything it does **not** prove: **Performance & tuning**.
+
 ---
 
 ## What a developer gets
 
 These are architectural guarantees, not features that happen to be present. Each one is enforced throughout the system.
 
-- **Zero `SpawnActor` / `DestroyActor` at runtime.** The whole pool is created once at level start, then objects are only handed out and taken back. No allocation hitches, no garbage collection spikes mid-race.
+- **Zero `SpawnActor` / `DestroyActor` at runtime.** The whole pool is created once at level start, then objects are only handed out and taken back. No allocation hitches, no garbage collection spikes mid-game.
 - **No Event Tick dependency anywhere.** Periodic work runs on timers with controlled, configurable frequency. Deactivation is fully event-driven off `OnComponentSleep` — the system does not poll to find out that a prop has stopped moving.
 - **One universal prop Blueprint for every prop type.** No `BP_Barrel`, no `BP_Cone`. A new prop type is a new Data Asset and nothing else: no new Blueprint, no change to the manager, no change to the pool, no change to the activation system.
 - **Single responsibility, explicit ownership.** The manager coordinates. The zone owns its HISM registry. The runtime component owns runtime state. The Data Asset owns configuration. Nothing duplicates anyone else's state.
@@ -60,7 +62,7 @@ These are architectural guarantees, not features that happen to be present. Each
 - **Force-sleep safety net.** A prop that gets stuck, wedged or thrown somewhere unreachable cannot hold a pool slot forever. Maximum active lifetime is configurable, and the sweep is chunked.
 - **Two lifecycle modes (v1.0).** *Reusable* props go back to being HISM instances forever. *DestroyOnSleep* props retire permanently after their first real hit.
 - **Dormant props keep real collision by default.** They react correctly to unexpected interaction — another prop thrown at them, an explosion, a stray vehicle — not only to the "official" approach of an activation source.
-- **Props that escape their zone can come home.** A reusable prop knocked out of its own zone returns to its spawn point once the area has been clear long enough, in chunks, so a wrecked track resets itself without a frame spike.
+- **Props that escape their zone can come home.** A reusable prop knocked out of its own zone returns to its spawn point once the area has been clear long enough, in chunks, so a wrecked area resets itself without a frame spike.
 - **World Partition and Level Streaming compatible.** Zones are self-contained and can be streamed in and out without the architecture caring.
 
 ## Best suited for
@@ -92,7 +94,7 @@ Honest boundaries are cheaper than refunds.
 
 - **Multiplayer is not supported in v1.** There is no replication and no network synchronisation. The architecture does not *block* adding it later, but it does not do it today.
 - **No Chaos Geometry Collection destruction.** Props are rigid bodies that get knocked around; they do not shatter.
-- **No save/load of prop state between sessions.** Props always start a level in their authored positions. For restarting a level or a race, `ResetAllProps()` returns every prop on the level to its spawn point in one call, so you do not need to reload the level to get a clean track.
+- **No save/load of prop state between sessions.** Props always start a level in their authored positions. For restarting a level, `ResetAllProps()` returns every prop to its spawn point in one call, so you do not need to reload the level to get a clean slate.
 - **Specialised prop behaviour** (explosive, breakable, fuel leak) is not included.
 
 → Full detail, plus the smaller behavioural limits worth knowing: **Limitations & scope**.
