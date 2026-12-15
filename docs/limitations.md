@@ -86,7 +86,7 @@ The per-call limit is checked after a return rather than before it, so zero and 
 
 `ResetAllProps()` is synchronous. On a level with thousands of props where most have been disturbed, it takes on the order of **1–2 seconds**.
 
-That is acceptable for its purpose — restarting a race or a level, where a pause is expected and far cheaper than reloading the level — but it is not something to call mid-action. An optimisation pass for this is planned, not done.
+That is acceptable for its purpose — restarting a level, where a pause is expected and far cheaper than reloading the level — but it is not something to call mid-action. An optimisation pass for this is planned, not done.
 
 ---
 
