@@ -124,7 +124,7 @@ The middle row makes this the quickest way to answer the pool question without w
 
 Returns everything to its authored state: active props are taken back, the pool is restored, every zone is reset.
 
-Its main job is restarting a race or a level, but as a debug tool it lets you **repeat the same test scenario over and over without restarting play** — which is what you want when tuning radius, chunk size or pool size.
+Its main job is restarting a level, but as a debug tool it lets you **repeat the same test scenario over and over without restarting play** — which is what you want when tuning radius, chunk size or pool size.
 
 ⚠️ On a level with thousands of disturbed props this takes on the order of 1–2 seconds. Fine between runs, not something to call mid-action.
 
