@@ -83,8 +83,17 @@ These are architectural guarantees, not features that happen to be present. Each
 | Engine | **Unreal Engine 5.7+** |
 | Project type | **Blueprint-only projects work out of the box.** The plugin ships with precompiled binaries for every supported engine version — no Visual Studio, no Xcode, no compile step |
 | Physics | Chaos (engine default) |
-| Vehicles | **Not required.** Chaos Vehicle is what the demo uses, not what the system needs |
 | Platforms | No platform-specific code |
+
+### Engine plugins
+ 
+Three engine plugins must be enabled. The plugin declares them as dependencies, so enabling `PropStreamingSystem` enables them with it — this list is here so you know what is being switched on, and so you can tell what breaks if you later turn one off.
+ 
+| Plugin | Needed by | What stops working without it |
+|---|---|---|
+| **Scriptable Tools** | `EUB_PropPlacement`, `TPS_PropPlacement` | the whole Prop Placement Tool — Place, Select, Scatter and Spline modes. The runtime system still works; you would be placing props by hand |
+| **Editor Scripting Utilities** | the Extract safety dialog | `Extract Zone To Actors` loses its confirmation prompt on large zones |
+| **MetaSound** | `MSS_Impact_Template` and its presets | the example impact sounds. The audio layer itself is event-driven, so your own sounds work regardless |
 
 **The system is Blueprint-first by design, with one C++ class.** `FastSetPropCollision` exists for a single reason: toggling collision through the normal Blueprint route rebuilds the physics state, and at the rate props activate and deactivate, that cost is measurable. Everything else is Blueprint, and that is deliberate — you can read, debug and change the whole system without a compiler.
 
