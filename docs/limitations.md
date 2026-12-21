@@ -82,6 +82,16 @@ The second is the one to know about. If props visibly pop in, check the scan win
 
 The per-call limit is checked after a return rather than before it, so zero and one do the same thing. Documented rather than fixed: a clamp would mean editing a working graph for a value nobody sets deliberately.
 
+### The editor tools see every loaded level, including hidden ones
+
+The placement tool, the bake buttons and `Rebuild All Zones` all operate on **loaded** levels, and in the Unreal editor a level hidden with the eye icon in the **Levels** panel is still loaded. Only `Remove Selected` unloads one.
+
+So `Rebuild All Zones` reporting more zones than the level you are looking at contains is correct behaviour, not a bug — it found zones in a second loaded level. The log names the level count for exactly this reason. The side effect to watch for is that a rebuild marks each touched level as modified, so you may be offered a save for a level you never opened.
+
+Props and zones are matched **within a level** (see [zones](zones.md)), so no prop can be baked across that boundary. But a `Bake: Zone` that reports `Baked: 0` on a zone full of props is nearly always this: the props and the zone are in different levels.
+
+---
+
 ### A full reset of a large level costs about a second
 
 `ResetAllProps()` is synchronous. On a level with thousands of props where most have been disturbed, it takes on the order of **1–2 seconds**.
