@@ -95,7 +95,7 @@ Every one of them is editor- or audio-side. **The runtime streaming path depends
 |---|---|---|
 | **Scriptable Tools Editor Mode** | `EUB_PropPlacement` | the editor mode the Prop Placement Tool lives in — the tool cannot be selected at all |
 | **Scriptable Tools Framework** | `EUB_PropPlacement`, `TPS_PropPlacement` | the tool itself and its settings. Props can still be placed by hand |
-| **Editor Scripting Utilities** | `EUW_PropPlacementTool`, `EUB_PropPlacement` | the confirmation prompt on `Extract Zone To Actors`, and the editor-side spawn, delete and select operations both tools are built on |
+| **Editor Scripting Utilities** | `EUW_PropPlacementTool` | the confirmation prompt on `Extract Zone To Actors`. That dialog is the only thing taken from this plugin — spawning, deleting and selecting actors in the editor go through `Editor Actor Subsystem`, which is part of the engine itself |
 | **MetaSound** | `MSS_Impact_Template` and its presets | the example impact sounds. The audio layer is event-driven, so your own sounds work regardless |
  
 **The system is Blueprint-first by design, with one C++ class.** `FastSetPropCollision` exists for a single reason: toggling collision through the normal Blueprint route rebuilds the physics state, and at the rate props activate and deactivate, that cost is measurable. Everything else is Blueprint, and that is deliberate — you can read, debug and change the whole system without a compiler.
