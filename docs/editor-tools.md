@@ -254,6 +254,10 @@ It is the cure for a zone whose visual representation has gone stale — most of
 
 🔴 It does **not** re-assign props to zones or re-bake anything. Moving a zone does not move props into or out of it — ownership is recorded at bake time.
 
+**It rebuilds every zone in every loaded level, not just the one you are working in.** That is deliberate — on a map split into sub-levels or using World Partition, one button should fix all of it. The log says how many levels were touched, so `Rebuilt zones: 18 across 2 levels` on a level you thought held nine is telling you a second level is loaded, not that something went wrong. Remember that a level hidden with the eye icon is still loaded.
+
+⚠️ One consequence worth knowing: rebuilding a zone **marks its level as modified**. Pressing this button while two levels are loaded will offer to save both, including the one you never touched.
+
 ## The Status block
 
 Three lines, each answering a different question.
