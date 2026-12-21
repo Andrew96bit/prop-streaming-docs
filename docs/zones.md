@@ -113,6 +113,16 @@ Zones are self-contained: bounds, records, HISM components and all. They can be 
 
 This is what makes the system usable on an open-world map rather than only on a closed circuit.
 
+### A zone and its props must live in the same level
+
+🔴 **A prop is only ever baked into a zone that lives in the same level it does.** A prop in a sub-level cannot be owned by a zone in the persistent level, or by a zone in a different sub-level, even when it sits squarely inside that zone's bounds.
+
+This matters the moment you have two levels loaded at once — which in the editor is more often than you think. A level with its eye icon switched off in the **Levels** panel is still **loaded**; only `Remove Selected` actually unloads it. So a hidden sub-level's zones are just as visible to the editor tools as the ones you are looking at.
+
+Without this rule, duplicating a sub-level produces two zones with the same name, the same transform and the same bounds, and a prop in one level can be baked into the other's zone — its placement record ends up in a level you never opened, and the prop actor is deleted from the level you did. That is silent data loss across a level boundary, and it is the reason the rule exists.
+
+**What you do about it:** nothing, as long as a zone and the props it owns are authored in the same level. If `Bake: Zone` reports `Baked: 0` on a zone that visibly contains props, check which level each is in — that is almost always the answer.
+
 ---
 
 ## What to read next
