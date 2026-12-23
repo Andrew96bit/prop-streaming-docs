@@ -49,7 +49,7 @@ The radius has to be large enough that the system finishes waking a prop before 
 | 150 km/h (41.7 m/s) | 0.96 s | the shipped default assumes roughly this |
 | 250 km/h (69.4 m/s) | 0.58 s | **raise the radius** |
 
-If props visibly pop in, this is one of two numbers to look at — the other is `InstanceCheckChunkSize` on the [manager](manager.md), and it is more often the culprit.
+If props visibly pop in, this is the number to look at: the radius must leave room for one activation check (0.1 s of travel at the default interval) plus time to react.
 
 ##### Reason 2: how far away props must still be able to react
 
@@ -61,7 +61,7 @@ Picture a small bottle standing just **outside** the radius, but well within sig
 
 So the radius should cover not only *what this source will reach*, but *what might get hit by something this source sets in motion*. In practice that means sizing it generously around the source rather than minimally — roughly the distance a prop can realistically be thrown, added to the reach of whatever the player does directly.
 
-**What a larger radius costs:** more props active at once, so a bigger pool. It does not make the scan more expensive — the scan rate is governed by the chunk size, not by the radius.
+**What a larger radius costs:** more props active at once, so a bigger pool and more activations per update. Finding them is cheap — the search uses the engine's spatial index — but waking them is not, so the radius is the main cost lever in the system.
 
 #### `SupportsPersistentActivation` — Boolean · default **true**
 
