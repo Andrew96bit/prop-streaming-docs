@@ -124,7 +124,7 @@ The middle row makes this the quickest way to answer the pool question without w
 
 Returns everything to its authored state: active props are taken back, the pool is restored, every zone is reset.
 
-Its main job is restarting a level, but as a debug tool it lets you **repeat the same test scenario over and over without restarting play** — which is what you want when tuning radius, chunk size or pool size.
+Its main job is restarting a level, but as a debug tool it lets you **repeat the same test scenario over and over without restarting play** — which is what you want when tuning the activation radius or the pool size.
 
 ⚠️ On a level with thousands of disturbed props this takes on the order of 1–2 seconds. Fine between runs, not something to call mid-action.
 
@@ -168,7 +168,7 @@ In a **Shipping** build the question is moot: `Draw Debug *` and `Print String` 
 | Symptom | Look at |
 |---|---|
 | Nothing reacts at all | **Sources: 0** in the overlay, or the startup error. You are missing `BPAC_ActivationSource` |
-| Props pop in visibly late | `InstanceCheckChunkSize` — it fails silently with no warning → [Performance](performance.md) |
+| Props pop in visibly late | `ActivationRadius` — too small for the speed involved → [Performance](performance.md) |
 | Some props in a cluster never react | `Peak Active` against `Pool Size`, or press `ValidateAllZones()` |
 | A zone shows no props | `DebugCountInstances()` on that zone; most likely it was never baked → [Editor tools](editor-tools.md) |
 | An invisible obstacle on the level | an unbaked spawn point — its preview mesh keeps collision. Run the level validator |
