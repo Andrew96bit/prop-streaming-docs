@@ -32,27 +32,13 @@ The bounds have collision disabled. The box is a region, not a physical object; 
 
 ## How many zones, and how big
 
-🔴 **This is the one zone decision with a performance consequence, and it is not about the box — it is about how many prop instances the zone holds.**
+🟢 **How many instances a zone holds does not affect how quickly its props wake up.** Every prop in range is found on every check, whether the zone holds fifty or five thousand. A prop entering range waits at most one `ActivationUpdateInterval` — 0.1 s at the default — and that number does not move with zone size.
 
-The activation check walks a window of `InstanceCheckChunkSize` records **per zone, per update**. So the instance count of your **largest** zone sets how long a full pass takes:
+So there is no instance budget to calculate and nothing to split a zone for. Shape zones around how you want to author the level, not around the system.
 
-```
-full pass = (instances in that zone / InstanceCheckChunkSize) × ActivationUpdateInterval
-```
+**What does still cost something** is a zone far larger than the area its props occupy. Each zone gets one cheap proximity test per source per update; an oversized box returns true while the source is still nowhere near anything, and the zone is examined for nothing. Fit the box to the props.
 
-At the shipped defaults (chunk 50, interval 0.1) that is `instances ÷ 500` seconds, against a budget of roughly one second for a source moving at 150 km/h.
-
-| Instances in a zone | Full pass | |
-|---|---|---|
-| 100 | 0.20 s | ✅ comfortable |
-| 300 | 0.60 s | ✅ workable |
-| 500 | 1.00 s | ⚠️ at the budget |
-
-**Practical guidance:** keep a zone under roughly 300 instances at the default chunk size, or raise the chunk size to match. There is no penalty for having many zones — the per-zone cost is one proximity test — so splitting a dense area into several zones is cheap and gives the scan less to walk through each time.
-
-What *does* cost something is a zone far larger than the area its props occupy: the proximity test then returns true while the source is still nowhere near anything, and the scan runs for nothing. Fit the box to the props.
-
-→ [Prop Streaming Manager](manager.md) covers `InstanceCheckChunkSize` in full.
+There is no penalty for having many zones — the per-zone cost is that single proximity test — so splitting a sprawling area into several well-fitted zones is cheaper than one loose box around all of it.
 
 ---
 
