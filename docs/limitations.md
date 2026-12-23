@@ -74,7 +74,6 @@ Both are configuration mistakes, and they behave very differently:
 | | Symptom | Warning |
 |---|---|---|
 | `PoolSize` too small | Some props in a dense cluster do not react | ✅ Yes — the log says so, and `ValidateAllZones()` reports it |
-| `InstanceCheckChunkSize` too small | Props activate late, or not before the player has gone past | 🔴 **None.** Nothing is logged. It looks like the system "cannot keep up" |
 
 The second is the one to know about. If props visibly pop in, check the scan window before anything else. → [Manager](manager.md)
 
