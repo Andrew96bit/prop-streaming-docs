@@ -46,30 +46,9 @@ For reference: in the stress test, one activation source at 4500 props peaked at
 
 Seconds between activation checks. Ten checks per second.
 
-Lower it for faster response at higher CPU cost; raise it if the activation check shows up in your profile. Note that this interval multiplies into the latency formula below, so changing it changes how far ahead the system can see.
+Lower it for faster response at higher CPU cost; raise it if the activation check shows up in your profile.
 
-#### `InstanceCheckChunkSize` — Integer · default **50**
-
-How many prop records the activation check examines **per zone, per update**. The check does not look at every prop in a zone every time; it walks a window and advances.
-
-This is the parameter that governs **how early a prop wakes up**, and it is worth understanding rather than guessing:
-
-```
-full pass over a zone = (instances in that zone / InstanceCheckChunkSize) × ActivationUpdateInterval
-```
-
-The time budget you have is how long a source takes to reach a prop after entering its radius. With the default radius of 4000 units (40 m) and a car at 150 km/h (41.7 m/s), that is about **0.96 seconds**.
-
-| Instances in your largest zone | Full pass at the default 50 | |
-|---|---|---|
-| 50 | 0.10 s | ✅ |
-| 100 | 0.20 s | ✅ comfortable |
-| 300 | 0.60 s | ✅ workable |
-| 500 | 1.00 s | ⚠️ at the budget — raise the chunk size |
-
-🔴 **A chunk size that is too small fails silently.** Unlike the pool, it prints no warning: props simply activate late, or not at all before the car has gone past. If you see props popping in visibly, this is the first number to check — not the activation radius.
-
-If your zones are large, raise this rather than splitting zones. The stress test ran comfortably at 60, and a dedicated optimisation pass used 200.
+Every prop in range is examined on **every** check — there is no window to walk and nothing to size. The interval is therefore the only thing standing between a prop entering range and waking up: at the default, at most 0.1 s.
 
 #### `MaxActivationsPerSourcePerTick` — Integer · default **30**
 
@@ -200,15 +179,14 @@ The second row is why this function matters: **it is the quickest way to find ou
 
 ## Sizing guide
 
-The three numbers worth deriving rather than guessing, in the order you should set them:
+The two numbers worth deriving rather than guessing, in the order you should set them:
 
 | Step | What to do |
 |---|---|
 | **1. Activation radius** | Set it from your fastest source's speed, on the [activation source](activation-sources.md), not here. The system needs enough room to wake props before the source arrives. |
-| **2. `InstanceCheckChunkSize`** | Use the formula above with the instance count of your **largest** zone. Aim for a full pass under half your time budget. |
-| **3. `PoolSize`** | Run the level, read **Peak Active** from the debug overlay, set the pool comfortably above it. |
+| **2. `PoolSize`** | Run the level, read **Peak Active** from the debug overlay, set the pool comfortably above it. |
 
-Do them in that order: the radius determines how long the scan has, the chunk size determines whether it gets there, and the pool only needs to be big enough for what actually ends up active.
+Do them in that order: the radius decides how many props end up active at once, and the pool only needs to be big enough for that number.
 
 ---
 
