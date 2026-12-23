@@ -205,9 +205,11 @@ Understanding this makes the tuning parameters obvious instead of mysterious.
 2. **Force-sleep check** — has any active prop been active too long? A prop that gets wedged, or thrown somewhere it will never settle, would otherwise hold a pool slot forever.
 3. **Return check** — are any escaped props due to go home? Zones with nothing to return are skipped before any distance work, so this costs nothing on a clean level.
 
-**All three are time-sliced.** The activation check does not look at every prop in a zone on every update — it walks a window of a configurable size and advances. This is why the cost of a check is governed by your chunk size rather than by how many props the level holds, and it is how a level with thousands of props avoids one long frame.
+**The activation check does not walk your props.** It asks the engine's own spatial index for instanced meshes which instances fall inside the source's radius, and gets back only those. A zone holding five thousand props costs no more to check than one holding fifty, because neither number is ever iterated.
 
-The practical consequence: **activation is not instantaneous and is not meant to be.** A prop wakes up on the first check that reaches it, within its source's radius. The radius exists to give the system enough room to get there before the player does — so a faster vehicle wants a larger radius, not a shorter interval.
+The two clean-up checks are time-sliced instead: force-sleep and return both process a bounded number of props per update, so a level-wide event cannot turn into one long frame.
+
+The practical consequence: **a prop wakes up within one activation interval of entering the radius** — 0.1 s at the default — no matter how large the level is. The radius still has to be generous enough that 0.1 s of travel leaves room to react, so a faster vehicle wants a larger radius rather than a shorter interval.
 
 → [Performance & tuning](performance.md)
 
