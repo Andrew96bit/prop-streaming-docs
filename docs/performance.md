@@ -127,21 +127,23 @@ The numbers fall into three groups:
 
 ## Scaling to many activation sources
 
-A separate measurement pass, at a deliberately extreme configuration: **4500 props, ten activation sources**, `PoolSize 400`, `Peak Active 350`, `InstanceCheckChunkSize 200`. All figures from the **worst frame** of an Unreal Insights trace, not an average — the subject of the measurement is the spike.
+A separate measurement pass, at a deliberately extreme configuration: **4500 props across nine zones, ten activation sources**, `PoolSize 400`, `Peak Active 350`, activation radius 4000. All figures from the **worst frame** of an Unreal Insights trace, not an average — the subject of the measurement is the spike.
 
 ![Unreal Insights trace worst case scenario](images/performance-unreal-insights.png)<!-- IMAGE SLOT: performance-unreal-insights.png — Unreal Insights trace worst case scenario -->
 
-After an optimisation pass on the activation check, the worst-frame cost of one activation update at that scale is **8.7 ms**, down from 33.4 ms (−74%).
+The worst-frame cost of one activation update at that scale is **5.2 ms**.
 
 🔴 **And here is the part that should change how you tune:**
 
 ```
-UpdateActivation (worst frame)      8.7 ms
-  ├── scanning instances            2.8 ms
-  └── actually activating props    ~5.6 ms
+UpdateActivation (worst frame)      5.2 ms
+  ├── finding props in range        0.33 ms     6%
+  └── actually activating props     ~4.9 ms    94%
 ```
 
-**Roughly two thirds of the cost is activations, not scanning.** Once the scan was optimised, it stopped being the dominant term. The practical consequence: tuning `InstanceCheckChunkSize` further has diminishing returns, while **how many props end up active** — which is governed by the activation radius and the per-source budget — is where the remaining cost lives.
+**Nearly all of the cost is activations, not finding them.** The search runs against the engine's own spatial index for instanced meshes, so it costs almost nothing and does not grow with the size of your zones.
+
+The practical consequence: the only number that moves this figure is **how many props end up active at once** — governed by the activation radius and the per-source budget. There is nothing to tune on the search side, because there is no longer a search parameter to tune.
 
 Note also that this update runs on a timer every `ActivationUpdateInterval` (0.1 s by default), not every frame.
 
@@ -149,37 +151,26 @@ Note also that this update runs on a timer every `ActivationUpdateInterval` (0.1
 
 ## Tuning guide
 
-### Set these three in this order
+### Set these two in this order
 
 | Step | What | Where |
 |---|---|---|
 | **1** | **Activation radius**, from your fastest source's speed *and* from how far away props must still be able to react | [Activation Sources](activation-sources.md) |
-| **2** | **`InstanceCheckChunkSize`**, from the instance count of your **largest** zone | [Manager](manager.md) |
-| **3** | **`PoolSize`**, from the measured peak active count | [Manager](manager.md) |
+| **2** | **`PoolSize`**, from the measured peak active count | [Manager](manager.md) |
 
-The order matters: the radius decides how much time the scan has, the chunk size decides whether it gets there, and the pool only needs to be big enough for what actually ends up active.
+The order matters: the radius decides how many props end up active at once, and the pool only needs to be big enough for that number.
 
-### The latency formula
+### How soon a prop wakes up
 
-```
-full pass over a zone = (instances in that zone / InstanceCheckChunkSize) × ActivationUpdateInterval
-```
+Every prop within the activation radius is found on **every** check. So the wait between a prop entering range and waking up is at most one `ActivationUpdateInterval` — **0.1 s** at the default — and it does not change with the size of your zones or the number of props in them.
 
-Your budget is how long a source takes to reach a prop after entering its radius — roughly **0.96 s** at the default 4000-unit radius and 150 km/h. Aim for a full pass comfortably under that.
-
-At the shipped defaults (chunk 50, interval 0.1):
-
-| Instances in your largest zone | Full pass | |
-|---|---|---|
-| 100 | 0.20 s | ✅ comfortable |
-| 300 | 0.60 s | ✅ workable |
-| 500 | 1.00 s | ⚠️ at the budget — raise the chunk size |
+That leaves one thing to get right: the radius must be wide enough that 0.1 s of travel still leaves room to react. At 300 km/h a source covers 8.3 m in that time, against a default radius of 40 m.
 
 ### Symptom → what to change
 
 | Symptom | First thing to check |
 |---|---|
-| Props pop in visibly late | `InstanceCheckChunkSize` — **not** the radius. It fails silently and this is the usual cause |
+| Props pop in visibly late | `ActivationRadius` — widen it. At very high speeds the source needs more room than the default 40 m |
 | Some props in a dense cluster never react | `PoolSize`. The log warns, and `ValidateAllZones()` reports it |
 | A frame hitch when arriving at a big cluster | `MaxActivationsPerSourcePerTick` — lower it to spread the work over more updates |
 | Props far from the player act like walls when hit | `ActivationRadius` — see reason 2 on [Activation Sources](activation-sources.md) |
@@ -190,8 +181,7 @@ At the shipped defaults (chunk 50, interval 0.1):
 
 | Knob | Cost of raising it |
 |---|---|
-| `ActivationRadius` | more props active at once → bigger pool. Does **not** make the scan more expensive |
-| `InstanceCheckChunkSize` | more instances examined per update. Cheap after the optimisation pass — the scan is no longer the dominant term |
+| `ActivationRadius` | more props active at once → bigger pool, and more activations per update. This is the main cost lever in the system |
 | `PoolSize` | one actor and one physics body shell per slot, resident for the level. Does **not** cost CPU; only simultaneously *simulating* props do |
 | `MaxActivationsPerSourcePerTick` | raising it risks a spike; lowering it delays activation |
 
