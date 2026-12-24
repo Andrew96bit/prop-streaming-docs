@@ -87,16 +87,52 @@ These are architectural guarantees, not features that happen to be present. Each
 
 ### Engine plugins
  
-**These plugins already ship with Unreal Engine — there is nothing to download and nothing to switch on by hand.** `PropStreamingSystem` declares them as dependencies, so they are enabled along with it. The list is here so you know what is being switched on, and what breaks if you ever turn one off.
- 
-Every one of them is editor- or audio-side. **The runtime streaming path depends on no plugin at all** — pooling, activation and the HISM swap use only engine core and Chaos.
- 
-| Plugin | Needed by | What stops working without it |
+Four plugins appear in your Plugins list after installing. **All four already ship with Unreal Engine** — nothing to download, nothing to switch on by hand. `PropStreamingSystem` declares them as dependencies, so they are enabled along with it.
+
+That list can look alarming for a prop system. It should not, and here is the short version:
+
+```
+What your packaged game needs:         nothing
+What baking props in the editor needs: Editor Scripting Utilities
+What the Prop Placement Tool adds:     Scriptable Tools ×2
+What the example impact sounds need:   MetaSound
+```
+
+**The runtime streaming path depends on no plugin at all.** Pooling, activation, the HISM swap and the physics handoff use engine core and Chaos only. Three of the four are declared `Editor`-only in the `.uplugin`, so they are not part of a packaged runtime build — they exist for the tooling you use while authoring, not for the game you ship.
+
+#### Required
+
+| Plugin | Why | What breaks without it |
 |---|---|---|
-| **Scriptable Tools Editor Mode** | `EUB_PropPlacement` | the editor mode the Prop Placement Tool lives in — the tool cannot be selected at all |
-| **Scriptable Tools Framework** | `EUB_PropPlacement`, `TPS_PropPlacement` | the tool itself and its settings. Props can still be placed by hand |
-| **Editor Scripting Utilities** | `EUW_PropPlacementTool` | the confirmation prompt on `Extract Zone To Actors`. That dialog is the only thing taken from this plugin — spawning, deleting and selecting actors in the editor go through `Editor Actor Subsystem`, which is part of the engine itself |
-| **MetaSound** | `MSS_Impact_Template` and its presets | the example impact sounds. The audio layer is event-driven, so your own sounds work regardless |
+| **Editor Scripting Utilities** | `EUW_PropPlacementTool` — the management widget | The widget will not compile, so you lose **Bake**, level validation, system status and the maintenance tools. Props cannot be baked into zones, and unbaked props never appear in game |
+
+⚠️ Only **one** node in the widget actually comes from this plugin — the confirmation dialog on `Extract Zone To Actors`. Everything else, including spawning, deleting and selecting actors in the editor, goes through `Editor Actor Subsystem`, which is part of the engine itself. One node is still enough to stop the widget compiling, so the plugin stays required.
+
+#### Optional
+
+| Plugin | What it is for | What you lose by removing it |
+|---|---|---|
+| **Scriptable Tools Editor Mode** | hosts the Prop Placement Tool | the editor mode the tool lives in — it cannot be selected at all |
+| **Scriptable Tools Framework** | the tool itself and its settings | Place, Select, Scatter and Spline placement. **Props can still be placed by hand** and baked as usual |
+| **MetaSound** | the example impact sounds | the included `MSS_Impact_Template` and its presets. The audio layer is **event-driven**, so Wwise, FMOD or your own setup works regardless — the system tells you a prop was hit and does not care what plays the sound |
+
+🟢 The Prop Placement Tool is a convenience for populating a level quickly. It is not the system. Everything it does you can do by placing `BP_PropSpawnPoint` actors yourself.
+
+#### Removing one you do not want
+
+🔴 **Unchecking it in the Plugins browser will not stick.** `PropStreamingSystem.uplugin` lists these as dependencies, so the engine switches them back on at the next launch. That is not a bug — it is how plugin dependencies work.
+
+To actually remove one:
+
+1. Open `Plugins/PropStreamingSystem/PropStreamingSystem.uplugin` in a text editor
+2. Delete its entry from the `"Plugins"` array
+3. **Delete the assets that used it**, or they will fail to load and fill your log with warnings:
+   - Scriptable Tools → `EUB_PropPlacement`, `TPS_PropPlacement`
+   - MetaSound → `MSS_Impact_Template` and its presets
+
+⚠️ Editing `.uplugin` means an update to this plugin will overwrite your change. Note it somewhere.
+
+🟢 **Before you do any of that, check whether it is worth it.** The three editor-side plugins add nothing to your packaged game and cost only a little editor startup time. Removing them buys you a shorter list in the Plugins browser and not much else.
  
 **The system is Blueprint-first by design, with one C++ class.** `FastSetPropCollision` exists for a single reason: toggling collision through the normal Blueprint route rebuilds the physics state, and at the rate props activate and deactivate, that cost is measurable. Everything else is Blueprint, and that is deliberate — you can read, debug and change the whole system without a compiler.
 
