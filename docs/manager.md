@@ -8,10 +8,14 @@ It owns the pool, the registry of currently-active props, and the three periodic
 
 ## Setup
 
-1. Drag `BP_PropStreamingManager` into your level. Once.
+1. Drag `BP_PropStreamingManager` into your **persistent** level. Once.
 2. That is it.
 
-Zones and activation sources register themselves at level start. There is no list to maintain, nothing to wire up, and no order dependency between placing the manager and placing anything else.
+Zones and activation sources register themselves at level start. There is no list to maintain and nothing to wire up.
+
+🔴 **The persistent level matters if you use streaming.** Put the manager in a streaming sub-level and anything that starts before that sub-level loads — a pawn spawned by your GameMode, for instance — will look for the manager, not find it, and never register. The log says `no activation sources registered` even though the component is plainly on your vehicle. The manager also owns the pool, so unloading its sub-level takes the pool away from props still active in the world.
+
+With the manager in the persistent level there is no ordering problem in either direction. Zones and sources may live in sub-levels freely; they register when their level loads, and unregister when it unloads.
 
 > **Two managers on one level is a configuration error.** Each would run its own pool and its own checks over the same zones, so props would be fought over. The editor tool's `Validate Level Setup` reports it as an error in its `SETUP:` row — see [Editor tools](editor-tools.md).
 
