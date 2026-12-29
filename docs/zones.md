@@ -38,7 +38,9 @@ So there is no instance budget to calculate and nothing to split a zone for. Sha
 
 **What does still cost something** is a zone far larger than the area its props occupy. Each zone gets one cheap proximity test per source per update; an oversized box returns true while the source is still nowhere near anything, and the zone is examined for nothing. Fit the box to the props.
 
-There is no penalty for having many zones — the per-zone cost is that single proximity test — so splitting a sprawling area into several well-fitted zones is cheaper than one loose box around all of it.
+Many small zones cost very little in this system — one proximity test each — but they are not free in the engine: each zone that holds a given prop type gets its own HISM component, and more components mean more draw calls. Measured on an identical layout, splitting 27 components into 75 produced **no measurable difference** in draw calls; whether it ever does at larger counts was not resolved.
+
+🟢 **So shape zones around the level, not around a number.** Keep them fitted to the props they hold, do not split a zone just to make it smaller, and do not merge two distant clusters just to have fewer.
 
 ---
 
@@ -108,6 +110,33 @@ This matters the moment you have two levels loaded at once — which in the edit
 Without this rule, duplicating a sub-level produces two zones with the same name, the same transform and the same bounds, and a prop in one level can be baked into the other's zone — its placement record ends up in a level you never opened, and the prop actor is deleted from the level you did. That is silent data loss across a level boundary, and it is the reason the rule exists.
 
 **What you do about it:** nothing, as long as a zone and the props it owns are authored in the same level. If `Bake: Zone` reports `Baked: 0` on a zone that visibly contains props, check which level each is in — that is almost always the answer.
+
+### A zone should not straddle a streaming boundary
+
+The rule above is enforced by the bake. This one is not, and it is the one that bites.
+
+```
+A zone and its props belong to one streaming unit,
+and they should sit where that unit sits.
+```
+
+| Your setup | What that means |
+|---|---|
+| **Level Streaming** | zone and props in the same sub-level, **and** geographically within the area that sub-level covers |
+| **World Partition** | the zone's box fits inside one grid cell — compare it against `Cell Size` in World Settings |
+| **No streaming** | nothing to worry about; make zones whatever size suits the level |
+
+**Why, for level streaming.** An actor belongs to one level and a HISM component belongs to an actor. Every instance in a zone loads and unloads with the sub-level holding the **zone actor**, no matter where in the world those instances stand. The pivot has nothing to do with it.
+
+So a zone in sub-level A whose props stand over sub-level B's area will keep rendering while A is loaded and the player is in B — and will **vanish around the player** the moment A unloads.
+
+🔴 The bake cannot catch this one. If you make sub-level A current, fly the camera over B's area and place props there, both the zone and the props are in A, the bake is happy, and the problem only appears at runtime.
+
+**Why, for World Partition.** Every spatially loaded actor is assigned to **one** cell, chosen from its bounds. Epic's own World Building Guide warns that large actor bounds "can lead to content being promoted up to persistent which defies the automatic streaming purpose" — a zone stretched across several cells stops unloading at all, and holds every one of its props in memory for the whole session.
+
+🟢 **This is what the engine does for foliage**, which hit the same problem first: one `InstancedFoliageActor` per grid cell, split automatically as you paint. This system does not split zones for you, so the rule is yours to follow — and it is a rule about where you draw the box, nothing more.
+
+⚠️ There is a second reason not to put everything in one giant sub-level: **unloading it costs a frame** proportional to how many instances it holds. See [Limitations](limitations.md).
 
 ---
 
