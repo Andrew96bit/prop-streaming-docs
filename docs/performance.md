@@ -185,6 +185,23 @@ That leaves one thing to get right: the radius must be wide enough that 0.1 s of
 | `PoolSize` | one actor and one physics body shell per slot, resident for the level. Does **not** cost CPU; only simultaneously *simulating* props do |
 | `MaxActivationsPerSourcePerTick` | raising it risks a spike; lowering it delays activation |
 
+### The one knob that is free when it applies
+
+Every activation and every deactivation moves a HISM instance — out of sight when the physical prop takes over, back into place when it returns. That single operation is the largest item in the activation budget, and most of it is not the visual update:
+
+| Hiding or restoring one instance | Cost per call |
+|---|---|
+| with dormant collision | **49.6 µs** |
+| without dormant collision | **19.0 µs** |
+
+Measured on the stress test with an identical call count in both runs. **About 60% of the cost is the HISM physics bodies**, not the transform — which works out to roughly a quarter of the total cost of one activation.
+
+Turning dormant collision off for a prop type, with [`DormantCollision`](prop-definitions.md#dormantcollision--boolean), removes that share in four places at once: activation, deactivation, `ResetAllProps()`, and the frame spent unloading a sub-level full of props.
+
+🔴 **It is only free where it applies.** A prop type with dormant collision off can be passed through until it activates, which is exactly the failure the setting exists to allow. Use it for props nothing can physically reach, and leave it on everywhere else. The default is on.
+
+⚠️ This is a way to **not pay** the cost, not a way to make the operation cheaper. At default settings, moving instances remains the single largest item in the budget.
+
 ---
 
 ## Verifying it yourself
