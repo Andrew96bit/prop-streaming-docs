@@ -67,15 +67,11 @@ Deliberately not worked around in v1.0: solving it in general means predicting a
 
 `bReturnAfterEscape` and `ReturnDelay` only work on `Reusable` props. On a `DestroyOnSleep` Prop Definition they do nothing — and Unreal cannot grey out a Blueprint field conditionally, so they look perfectly editable.
 
-### A pool that is too small fails loudly; a scan window that is too small fails silently
+### A pool that is too small fails loudly
 
-Both are configuration mistakes, and they behave very differently:
+If `PoolSize` is below the peak number of props active at once, some props in a dense cluster simply do not react.
 
-| | Symptom | Warning |
-|---|---|---|
-| `PoolSize` too small | Some props in a dense cluster do not react | ✅ Yes — the log says so, and `ValidateAllZones()` reports it |
-
-The second is the one to know about. If props visibly pop in, check the scan window before anything else. → [Manager](manager.md)
+🟢 **This one tells you.** The log says so, and `ValidateAllZones()` reports it. Read **Peak Active** from the debug overlay after a representative run and set the pool comfortably above it. → [Manager](manager.md)
 
 ### `ReturnChunkSize = 0` behaves as 1
 
@@ -91,9 +87,35 @@ Props and zones are matched **within a level** (see [zones](zones.md)), so no pr
 
 ---
 
+### The manager must live in the persistent level
+
+🔴 **Place `BP_PropStreamingManager` in your persistent level — never in a streaming sub-level or a World Partition cell.**
+
+Two things break if you do not. Zones and activation sources look the manager up when they start; anything that starts *before* the manager exists logs an error and never registers, so props never activate. And the manager owns the pool — if it unloads with its sub-level, the pool goes with it while activated props are still out in the world.
+
+The symptom is a log line from the manager itself: `no activation sources registered`, on a level where the component is clearly present.
+
+🟢 With the manager in the persistent level there is no ordering problem in either direction: placed actors start before a spawned pawn, and a zone arriving later with its sub-level finds the manager already there.
+
+### Unloading a sub-level full of props costs a frame
+
+Measured on a sub-level holding 4500 instances across 27 HISM components:
+
+```
+whole unload frame                 10.1 ms   100%
+├─ returning active props to pool  0.45 ms     4.5%
+└─ engine destroying HISM          ≈9.4 ms    93%
+```
+
+🔴 **The 93% is the engine, not this system**, and there is no setting that changes it — the cost scales with how many HISM instances the unloading level holds. Part of it is the collision bodies of dormant props, which is the deliberate trade-off described above.
+
+At 60 FPS that is a dropped frame when crossing a streaming boundary. The lever is **fewer instances per sub-level**, not configuration.
+
 ### A full reset of a large level costs about a second
 
 `ResetAllProps()` is synchronous. On a level with thousands of props where most have been disturbed, it takes on the order of **1–2 seconds**.
+
+The cost is concentrated in one place: resetting every prop instance back to its authored position, which is one HISM transform update per instance. Three of the four steps in a full reset are cheap; that one is not.
 
 That is acceptable for its purpose — restarting a level, where a pause is expected and far cheaper than reloading the level — but it is not something to call mid-action. An optimisation pass for this is planned, not done.
 
