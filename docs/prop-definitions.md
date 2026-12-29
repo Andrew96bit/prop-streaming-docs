@@ -109,6 +109,32 @@ All physics parameters live inside this one struct. There are no physics setting
 
 **`Start Asleep` — for props that should not fall over.** A prop with a high centre of mass, such as a road sign, will topple the moment physics takes over if it is standing on any kind of slope — even though it looked perfectly fine as a dormant instance. Enabling this makes the body start asleep, so the prop stands exactly as authored until something actually hits it.
 
+#### `DormantCollision` — Boolean
+
+**Default: `true`**
+
+> ```
+> Collision for dormant props of this type.
+>
+> True (default): a dormant prop blocks movement, so anything that reaches
+> it before it activates is stopped instead of passing through.
+>
+> False: no collision until the prop activates. Removes the HISM physics
+> bodies for this type — roughly 60% cheaper to hide and restore instances.
+> ```
+
+This field sits beside `PhysicsSettings` rather than inside it, because it is applied to a different object at a different time. Everything in `PhysicsSettings` goes onto the pooled actor on every activation; this goes onto the HISM component once, when the zone starts.
+
+**Why `true` is the default.** Dormant collision is the safety net for props that did not activate in time — the pool was exhausted, the prop was retired, or something reached it from outside the activation radius. Without it, those props are visible but not there. This was the original v1.0 design and it was reversed after both failures showed up in practice; see [Limitations](limitations.md#dormant-props-have-collision-but-cannot-move).
+
+**What `false` buys.** Measured on the shipped stress test: hiding and restoring a HISM instance costs **49.6 µs** with collision and **19.0 µs** without — about 60% of that operation, and roughly a quarter of the total cost of one activation. It also shortens `ResetAllProps()` and the frame spent unloading a sub-level full of props.
+
+**What `false` costs.** Props of that type can be passed through until they activate. For a prop that nothing can physically reach — decoration behind a barrier, props above or below the playable surface — that costs nothing at all. For anything reachable, it reintroduces both failures above.
+
+**It is per type, and it is all-or-nothing within a type.** Collision belongs to the HISM component, and each zone builds exactly one component per Data Asset. One component, one mesh, one prop type — so this setting maps onto a component one-to-one. Setting it on your barrel asset does not affect cones, and there is no way to vary it between individual barrels.
+
+🟢 **No re-bake is needed.** The zone reads this field when it builds its HISM components at `BeginPlay`, so a change takes effect the next time you press Play. `Rebuild All Zones` is an editor preview operation and has nothing to do with it.
+
 ### Audio
 
 #### `ImpactSound` — Sound Base reference
