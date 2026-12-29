@@ -33,13 +33,15 @@ These are the ones worth knowing in advance, because every one of them has an in
 
 ### Dormant props have collision but cannot move
 
-A prop that is not active keeps its real collision, and has no physics body. So it blocks things, but nothing can push it.
+By default, a prop that is not active keeps its real collision, and has no physics body. So it blocks things, but nothing can push it.
 
 The visible consequence: knock a barrel into a **dormant** bottle and the barrel bounces off as though the bottle were bolted down. A heavy object rebounding off a light one is immediately noticeable, and nothing about it suggests a settings problem.
 
 🔴 **This is a trade between two imperfect options, not an oversight.** The alternative — no collision on dormant props — was the original design, and it was reversed after two real failures: when the pool runs dry, a vehicle drove straight through a fully visible prop; and anything thrown at a prop from outside the activation radius passed through it as if it were not there. Being blocked by something that should have moved is the less damaging of the two.
 
 **What to do about it:** size `ActivationRadius` generously enough to cover props that could be hit by something the player sets in motion, not just props the player will reach. → [Activation Sources](activation-sources.md)
+
+**If the other trade suits a prop type better,** `DormantCollision` turns dormant collision off for that type. It is the right choice only for props nothing can physically reach, and it brings back both failures described above for anything else. It is also the single largest performance lever in the system — see [`DormantCollision`](prop-definitions.md#dormantcollision--boolean).
 
 ### `ReturnDelay` measures zone quiet time, not prop time
 
