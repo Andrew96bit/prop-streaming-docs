@@ -288,9 +288,18 @@ Counts the actors on the level: is there exactly one manager, are there zones, d
 
 ### `VALIDATE:` — is the baked data correct
 
-Runs on demand, because it is a heavier check. It looks for records with no Prop Definition, and records stored in a zone that does not geometrically contain them — the kind of thing that happens after zones are moved around.
+Runs on demand, because it is a heavier check. It reports four kinds of problem:
+
+| Reported | What it means |
+|---|---|
+| **Missing Prop Definition** | a baked record has no Data Asset, so that prop will never appear |
+| **Stored in the wrong zone** | the record sits in a zone that does not geometrically contain it — happens after zones are moved |
+| **Outside every Prop Zone** | the record is inside no zone at all |
+| **Manager must be in the persistent level** | 🔴 `BP_PropStreamingManager` was placed in a streaming sub-level. Anything that starts before that sub-level loads will never register with it → [Limitations](limitations.md) |
 
 Per-record detail goes to the Output Log under `[PropStreaming Validate]`; the panel shows the summary.
+
+🟢 **The log also carries one line that is information rather than a problem:** the size of your largest zone, in Unreal units. If you use World Partition, compare it against `Cell Size` in World Settings — a zone whose box spans several cells stops unloading at all. → [Zones](zones.md)
 
 ### The status icons
 
